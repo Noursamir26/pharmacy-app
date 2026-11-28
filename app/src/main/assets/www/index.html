@@ -849,7 +849,7 @@ setTimeout(function(){
 <script>
 // فحص التحديث من داخل التطبيق — بينزل APK جديد لما نطلع نسخة
 const APP_APK_VER = 1;
-const APK_REPO = 'https://raw.githubusercontent.com/wesam-amin-pharmacy/pharmacy-app/main/releases/';
+const APK_REPO = 'https://raw.githubusercontent.com/Noursamir26/pharmacy-app/main/releases/';
 function checkApkUpdate(){
   if(!location.protocol.startsWith('file')) return; // بس جوه الـ APK
   fetch(APK_REPO+'version.json?'+Date.now()).then(r=>r.json()).then(v=>{
