@@ -22,6 +22,7 @@ jobs:
         run: |
           V=$(($(cat APP_VERSION)+1)); echo $V > APP_VERSION
           sed -i "s/versionCode .*/versionCode $V/; s/versionName .*/versionName \"$V\"/" app/build.gradle
+          sed -i "s/APP_APK_VER = [0-9]*/APP_APK_VER = $V/" app/src/main/assets/www/index.html
       - name: Build signed APK
         env:
           KS_FILE: ${{ github.workspace }}/app/release.keystore
@@ -36,6 +37,6 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk releases/app-v$V.apk
           printf '{"version": %s, "apk": "app-v%s.apk"}\n' "$V" "$V" > releases/version.json
           git config user.name "pharmacy-bot"; git config user.email "bot@users.noreply.github.com"
-          git add APP_VERSION releases app/build.gradle
+          git add APP_VERSION releases app/build.gradle app/src/main/assets/www/index.html
           git commit -m "release v$V" || true
           git push
