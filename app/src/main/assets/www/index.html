@@ -857,7 +857,7 @@ function checkApkUpdate(){
       const b=document.createElement('div');
       b.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#0b7285;color:#fff;padding:14px;text-align:center;z-index:9999;font-size:17px;cursor:pointer';
       b.textContent='فيه تحديث جديد للتطبيق · دوس هنا للتثبيت';
-      b.onclick=function(){ window.open(APK_REPO+v.apk, '_system'); };
+      b.onclick=function(){ location.href = APK_REPO+v.apk; };
       document.body.appendChild(b);
     }
   }).catch(()=>{});
