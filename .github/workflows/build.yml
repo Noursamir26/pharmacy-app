@@ -24,7 +24,7 @@ jobs:
           sed -i "s/versionCode .*/versionCode $V/; s/versionName .*/versionName \"$V\"/" app/build.gradle
       - name: Build signed APK
         env:
-          KS_FILE: app/release.keystore
+          KS_FILE: ${{ github.workspace }}/app/release.keystore
           KS_PASS: ${{ secrets.KS_PASS }}
         run: |
           gradle wrapper --gradle-version 8.7
