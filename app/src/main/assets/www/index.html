@@ -748,12 +748,16 @@ function saveAccount(){
   if(a.n)document.getElementById("oName").value=a.n;
   if(a.p)document.getElementById("oPhone").value=a.p;
   if(a.d)document.getElementById("oAddr").value=a.d;
-  toast("اتحفظت بياناتك"); loadMyPrograms();
+  toast("اتحفظت بياناتك"); loadAccount(); loadMyPrograms();
 }
 function loadAccount(){
   const a=JSON.parse(localStorage.getItem("wa_acc")||"null");
-  if(a){document.getElementById("aName").value=a.n||"";document.getElementById("aPhone").value=a.p||"";document.getElementById("aAddr").value=a.d||"";
-    document.getElementById("oName").value=a.n||"";document.getElementById("oPhone").value=a.p||"";document.getElementById("oAddr").value=a.d||"";}
+  const care=JSON.parse(localStorage.getItem("wa_care")||"null");
+  const nm=(a&&a.n)||(care&&care.name)||"", ph=(a&&a.p)||(care&&care.phone)||"", ad=(a&&a.d)||"";
+  document.getElementById("aName").value=(a&&a.n)||"";document.getElementById("aPhone").value=(a&&a.p)||"";document.getElementById("aAddr").value=(a&&a.d)||"";
+  document.getElementById("oName").value=nm;document.getElementById("oPhone").value=ph;document.getElementById("oAddr").value=ad;
+  ["rxName","cName"].forEach(function(id){const el=document.getElementById(id);if(el)el.value=nm;});
+  ["rxPhone","cPhone"].forEach(function(id){const el=document.getElementById(id);if(el)el.value=ph;});
   const last=JSON.parse(localStorage.getItem("wa_last")||"null");
   document.getElementById("myOrders").innerHTML = last
     ? `<div class="cart-item"><div class="nm"><b>أوردر ${last.n} صنف</b><span>${new Date(last.t).toLocaleString("ar-EG",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}</span></div><span class="stock">قيد المتابعة</span></div>`
@@ -857,6 +861,8 @@ function careLogin(){
   careCall('register',{phone:phone,name:name,pin:pin}).then(r=>{
     if(r.error){ toast(String(r.error).indexOf('البين')>=0?'الرمز السري غلط':('خطأ: '+r.error)); return; }
     CARE={phone:phone,name:name,pin:pin};localStorage.setItem('wa_care',JSON.stringify(CARE));
+    if(!localStorage.getItem('wa_acc')) localStorage.setItem('wa_acc',JSON.stringify({n:name,p:phone,d:''}));
+    loadAccount();
     toast(r.existed?'أهلًا بيك تاني ✔':'تم التسجيل ✔');
     careRefresh();
   }).catch(()=>toast('مشكلة اتصال — جرب تاني'));
@@ -866,7 +872,7 @@ function careRefresh(){
   careCall('mydata',{phone:CARE.phone,pin:CARE.pin}).then(r=>{
     if(r.error){ if(String(r.error).indexOf('البين')>=0||String(r.error).indexOf('مسجل')>=0) careLogout(); return; }
     renderCare({name:r.name,monthly:r.monthly}, r.plans);
-  }).catch(()=>{});
+  }).catch(()=>{ const pb=document.getElementById('mcPlans'); if(pb){ pb.style.display='block'; pb.innerHTML='<div class="card"><p class="note">مفيش اتصال دلوقتي — <a href="#" onclick="careRefresh();return false" style="color:#0B6E4F;font-weight:800">إعادة المحاولة</a></p></div>'; } });
 }
 function careLogout(){CARE=null;CARE_PAT=null;CARE_PLANS=[];localStorage.removeItem('wa_care');renderCare(null,null);}
 function takeDose(planId){
@@ -923,7 +929,17 @@ function renderCare(pat,plans){
   planBox.innerHTML=h;
 }
 const _goOrig = go;
-go = function(s){ _goOrig(s); if(s==='mycare'){ if(CARE) careRefresh(); else renderCare(null,null);} };
+document.querySelectorAll('input,textarea,select').forEach(function(inp){
+  inp.addEventListener('focus',function(){ setTimeout(function(){ try{inp.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){} },300); });
+});
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',function(){
+    const a=document.activeElement;
+    if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')){ setTimeout(function(){ try{a.scrollIntoView({block:'center'});}catch(e){} },100); }
+  });
+}
+go = function(s){ _goOrig(s); if(s==='mycare'){ if(CARE){ document.getElementById('mcLogin').style.display='none'; const pb=document.getElementById('mcPlans'); pb.style.display='block'; if(!CARE_PAT&&!CARE_PLANS.length) pb.innerHTML='<div class="card"><p class="note">جارٍ تحميل علاجك...</p></div>'; careRefresh(); } else renderCare(null,null);} };
+if(CARE){ try{careRefresh(); }catch(e){} }
 </script>
 
 <script>
