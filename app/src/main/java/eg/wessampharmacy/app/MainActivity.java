@@ -21,6 +21,26 @@ public class MainActivity extends Activity {
         wv.addJavascriptInterface(new NativeHttp(), "NativeHttp");
         wv.setWebViewClient(new WebViewClient() {
             @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                // Renderer died (OOM/GPU) - do NOT let the system kill the app; rebuild the WebView instead.
+                try { view.destroy(); } catch (Exception ignored) {}
+                if (renderCrashCount >= 3) {
+                    // Repeated renderer deaths - stop the rebuild loop, show a plain message.
+                    android.widget.TextView tv = new android.widget.TextView(MainActivity.this);
+                    tv.setText("حصلت مشكلة في عرض الصفحة.\nاقفل التطبيق وافتحه تاني.");
+                    tv.setGravity(android.view.Gravity.CENTER);
+                    tv.setTextSize(16);
+                    tv.setPadding(48, 48, 48, 48);
+                try { setContentView(tv); } catch (Exception ignored) {}
+                    return true;
+                }
+                renderCrashCount++;
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                    public void run() { try { recreate(); } catch (Exception ignored) {} }
+                }, 800);
+                return true;
+            }
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 if (url != null && url.startsWith("file:")) return false;
                 try {
@@ -34,6 +54,7 @@ public class MainActivity extends Activity {
     }
 
     private android.webkit.WebView wv;
+    private static int renderCrashCount = 0;
 
     public class NativeHttp {
         @android.webkit.JavascriptInterface
@@ -65,7 +86,11 @@ public class MainActivity extends Activity {
                 }
                 final String r = result;
                 wv.post(new Runnable() { public void run() {
-                    wv.evaluateJavascript("window.NativeHttp_cb&&window.NativeHttp_cb(" + id + "," + org.json.JSONObject.quote(r) + ")", null);
+                    try {
+                        wv.evaluateJavascript("window.NativeHttp_cb&&window.NativeHttp_cb(" + id + "," + org.json.JSONObject.quote(r) + ")", null);
+                    } catch (Throwable t) {
+                        // Payload too large for Binder IPC or view already gone - never crash the app.
+                    }
                 }});
             }}).start();
         }

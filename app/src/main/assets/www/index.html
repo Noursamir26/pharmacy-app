@@ -271,6 +271,33 @@ nav button svg{width:22px;height:22px}
 .notif-item span{font-size:11.5px;color:var(--muted)}
 .notif-item.upd{background:#E7F5FF;cursor:pointer}
 </style>
+<script>
+// global error net (v12 safety) - show errors on screen, never die silently
+(function(){
+  function banner(msg){
+    try{
+      var b=document.getElementById('errBanner');
+      if(!b){
+        b=document.createElement('div'); b.id='errBanner';
+        b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#B3261E;color:#fff;font-size:12px;font-weight:700;padding:9px 12px 9px 34px;text-align:right;direction:rtl;line-height:1.7;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+        var x=document.createElement('span'); x.textContent='✕'; x.style.cssText='position:absolute;top:8px;left:10px;cursor:pointer;font-size:13px';
+        x.onclick=function(){ b.style.display='none'; };
+        var t=document.createElement('div'); t.id='errBannerTxt';
+        b.appendChild(t); b.appendChild(x);
+        (document.body||document.documentElement).appendChild(b);
+      }
+      document.getElementById('errBannerTxt').textContent='حصل خطأ: '+msg+' — التطبيق لسه شغال';
+      b.style.display='block';
+    }catch(e){}
+  }
+  window.__showErr=banner;
+  window.addEventListener('error',function(ev){ if(ev&&ev.message) banner(String(ev.message).slice(0,180)); },true);
+  window.addEventListener('unhandledrejection',function(ev){
+    var m=ev&&ev.reason&&ev.reason.message?ev.reason.message:String(ev&&ev.reason||'promise');
+    banner(String(m).slice(0,180));
+  });
+})();
+</script>
 </head>
 <body>
 
