@@ -1,6 +1,28 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>
+(function(){
+  if(!window.NativeHttp) return;
+  var __id=0, cbs={};
+  window.NativeHttp_cb=function(id,st,tx){ var c=cbs[id]; delete cbs[id]; if(c) c(st,tx); };
+  window.fetch=function(url,opt){
+    opt=opt||{};
+    return new Promise(function(res,rej){
+      var id=++__id, done=false;
+      var timer=setTimeout(function(){ if(!done){ done=true; delete cbs[id]; rej(new Error('native timeout')); } }, 25000);
+      cbs[id]=function(st,tx){
+        if(done) return; done=true; clearTimeout(timer);
+        if(st>=200&&st<300) res({ok:true, status:st, text:function(){return Promise.resolve(tx);}, json:function(){return Promise.resolve(JSON.parse(tx));}});
+        else rej(new Error('http '+st+': '+String(tx).slice(0,80)));
+      };
+      try{ window.NativeHttp.request(id, opt.method||'GET', String(url), opt.body?String(opt.body):null, 20000); }
+      catch(e){ clearTimeout(timer); delete cbs[id]; rej(e); }
+    });
+  };
+})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0B6E4F">
