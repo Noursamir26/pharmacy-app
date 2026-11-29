@@ -19,19 +19,14 @@ public class MainActivity extends Activity {
         s.setAllowUniversalAccessFromFileURLs(true);
         s.setAllowFileAccessFromFileURLs(true);
         wv.addJavascriptInterface(new NativeHttp(), "NativeHttp");
+        wv.addJavascriptInterface(new NativeStore(), "NativeStore");
         wv.setWebViewClient(new WebViewClient() {
             @Override
             public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
                 // Renderer died (OOM/GPU) - do NOT let the system kill the app; rebuild the WebView instead.
                 try { view.destroy(); } catch (Exception ignored) {}
                 if (renderCrashCount >= 3) {
-                    // Repeated renderer deaths - stop the rebuild loop, show a plain message.
-                    android.widget.TextView tv = new android.widget.TextView(MainActivity.this);
-                    tv.setText("حصلت مشكلة في عرض الصفحة.\nاقفل التطبيق وافتحه تاني.");
-                    tv.setGravity(android.view.Gravity.CENTER);
-                    tv.setTextSize(16);
-                    tv.setPadding(48, 48, 48, 48);
-                try { setContentView(tv); } catch (Exception ignored) {}
+                    showCrashFallback();
                     return true;
                 }
                 renderCrashCount++;
@@ -42,7 +37,13 @@ public class MainActivity extends Activity {
             }
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                if (url != null && url.startsWith("file:")) return false;
+                if (url == null) return false;
+                if (url.startsWith("file:")) return false;
+                if (url.startsWith("tel:")) {
+                    try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse(url))); }
+                    catch (Exception e) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {} }
+                    return true;
+                }
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                 } catch (Exception ignored) {}
@@ -55,6 +56,61 @@ public class MainActivity extends Activity {
 
     private android.webkit.WebView wv;
     private static int renderCrashCount = 0;
+
+    private void showCrashFallback() {
+        try {
+            android.widget.LinearLayout lay = new android.widget.LinearLayout(this);
+            lay.setOrientation(android.widget.LinearLayout.VERTICAL);
+            lay.setGravity(android.view.Gravity.CENTER);
+            lay.setPadding(48, 48, 48, 48);
+            android.widget.TextView tv = new android.widget.TextView(this);
+            tv.setText("حصلت مشكلة في عرض الصفحة");
+            tv.setGravity(android.view.Gravity.CENTER);
+            tv.setTextSize(17);
+            lay.addView(tv);
+            android.widget.Button retry = new android.widget.Button(this);
+            retry.setText("إعادة المحاولة");
+            retry.setOnClickListener(new android.view.View.OnClickListener() {
+                public void onClick(android.view.View v) { renderCrashCount = 0; recreate(); }
+            });
+            lay.addView(retry);
+            android.widget.Button fresh = new android.widget.Button(this);
+            fresh.setText("تسجيل دخول من جديد");
+            fresh.setOnClickListener(new android.view.View.OnClickListener() {
+                public void onClick(android.view.View v) {
+                    try {
+                        android.webkit.WebStorage.getInstance().deleteAllData();
+                        getSharedPreferences("wa_store", MODE_PRIVATE).edit().clear().apply();
+                    } catch (Exception ignored) {}
+                    renderCrashCount = 0;
+                    recreate();
+                }
+            });
+            lay.addView(fresh);
+            setContentView(lay);
+        } catch (Exception ignored) {}
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (wv != null && wv.canGoBack()) wv.goBack();
+        else super.onBackPressed();
+    }
+
+    public class NativeStore {
+        @android.webkit.JavascriptInterface
+        public void save(String k, String v) {
+            getSharedPreferences("wa_store", MODE_PRIVATE).edit().putString(k, v).apply();
+        }
+        @android.webkit.JavascriptInterface
+        public String get(String k) {
+            return getSharedPreferences("wa_store", MODE_PRIVATE).getString(k, null);
+        }
+        @android.webkit.JavascriptInterface
+        public void clear() {
+            getSharedPreferences("wa_store", MODE_PRIVATE).edit().clear().apply();
+        }
+    }
 
     public class NativeHttp {
         @android.webkit.JavascriptInterface

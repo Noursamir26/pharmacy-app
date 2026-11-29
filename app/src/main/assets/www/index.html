@@ -410,13 +410,19 @@ nav button svg{width:22px;height:22px}
 <!-- ============ ACCOUNT ============ -->
 <main id="s-account" class="screen">
   <div class="section-title" style="margin-top:6px">حسابي</div>
-  <div class="card">
+  <div class="card" id="accFormCard">
     <b style="font-size:14px">بياناتي</b>
-    <p class="note" style="margin:4px 0 12px">بتتحفظ على موبايلك بس، وبتتكتب لوحدها في كل طلب.</p>
+    <p class="note" style="margin:4px 0 12px">بتتحفظ على موبايلك بس، وبتتكتب لوحدها في كل طلب — مش هتسألك تاني أبدًا.</p>
     <div class="field"><label>الاسم</label><input id="aName" placeholder="اسمك"></div>
     <div class="field"><label>رقم الموبايل</label><input id="aPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
     <div class="field"><label>العنوان المعتاد</label><input id="aAddr" placeholder="المنطقة والشارع وأقرب علامة"></div>
     <button class="cta" onclick="saveAccount()">احفظ بياناتي</button>
+  </div>
+  <div class="card" id="accSavedCard" style="display:none;text-align:center">
+    <div style="width:52px;height:52px;border-radius:50%;background:var(--green-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 8px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B6E4F" stroke-width="2.5" stroke-linecap="round"><path d="m5 12 5 5 9-10"/></svg></div>
+    <b style="font-size:14px">بياناتك محفوظة</b>
+    <div id="accSummary" style="margin:8px 0 12px"></div>
+    <button class="cta" style="background:#fff;color:var(--green);border:1.5px solid var(--green)" onclick="editAccount()">تعديل بياناتي</button>
   </div>
   <div style="height:14px"></div>
   <div class="card" id="myProgramsCard" style="display:none">
@@ -447,8 +453,7 @@ nav button svg{width:22px;height:22px}
   </div>
   <div class="section-title" style="margin:12px 2px 4px"><small>الأكثر طلبًا</small></div>
   <div class="chip-row" id="feat"></div>
-  <div class="demo-note">الأصناف والتوفر مباشرة من سيستم الصيدلية، آخر تحديث: <span id="snapTime">...</span>. الصنف "بالطلب" يتطلب ويوصل تاني يوم. الرصيد مش بيظهر، بس التوفر بيظهر.</div>
-  <div id="prods" style="margin-top:14px"></div>
+    <div id="prods" style="margin-top:14px"></div>
 </main>
 
 <!-- ============ RX ============ -->
@@ -463,8 +468,10 @@ nav button svg{width:22px;height:22px}
     </div>
     <div class="rx-preview" id="rxPrev"><img id="rxImg" alt="الروشتة"></div>
     <div style="height:14px"></div>
+    <div id="rxIdent">
     <div class="field"><label>الاسم</label><input id="rxName" placeholder="اسمك الكريم"></div>
     <div class="field"><label>رقم الموبايل</label><input id="rxPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+    </div>
     <div class="field"><label>ملاحظات (اختياري)</label><textarea id="rxNotes" rows="2" placeholder="مثال: محتاج البديل لو الصنف مش متوفر"></textarea></div>
     <button class="cta wa" onclick="sendRx()">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.5 14.2c-.2.7-1.3 1.3-1.9 1.3-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-2.9-1.3-4.8-4.2-5-4.4-.1-.2-1.2-1.6-1.2-3s.8-2.1 1-2.4c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.1.3.7 1.2 1.5 1.9 1.1 1 2 1.3 2.3 1.4.3.1.5.1.7-.1l.9-1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.2.6.4 0 .1 0 .6-.2 1.1Z"/></svg>
@@ -477,6 +484,7 @@ nav button svg{width:22px;height:22px}
 <!-- ============ MONTHLY CARD ============ -->
 <main id="s-card" class="screen">
   <div class="section-title" style="margin-top:6px">الكارت الشهري للأدوية المزمنة</div>
+  <img src="card.jpg" alt="كارت العلاج الشهري لصيدلية د. وسام أمين" style="width:100%;border-radius:18px;box-shadow:0 8px 24px rgba(11,60,44,.14);display:block;margin-bottom:14px">
   <div class="tier-card">
     <div class="crn">DR. WESSAM AMIN PHARMACY</div>
     <h3>كارت العلاج الشهري</h3>
@@ -489,8 +497,10 @@ nav button svg{width:22px;height:22px}
   <div class="card">
     <b style="font-size:14.5px">اشترك في دقيقة</b>
     <div style="height:10px"></div>
+    <div id="cIdent">
     <div class="field"><label>الاسم</label><input id="cName" placeholder="اسم المريض"></div>
     <div class="field"><label>رقم الموبايل</label><input id="cPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+    </div>
     <div class="field"><label>الأدوية الشهرية</label><textarea id="cMeds" rows="3" placeholder="اكتب أسماء الأدوية والجرعات، مثال: جلوكوفاج 850 مرتين يوميًا"></textarea></div>
     <div class="field"><label>اليوم المناسب من كل شهر</label>
       <select id="cDay"><option>أول الشهر</option><option>يوم 5</option><option>يوم 10</option><option>يوم 15</option><option>يوم 20</option><option>يوم 25</option></select>
@@ -514,8 +524,10 @@ nav button svg{width:22px;height:22px}
   <div id="mcLogin" class="card">
     <b style="font-size:14.5px">دخول / تسجيل</b>
     <p class="note">أول مرة؟ نفس الخانات دي بتسجلك تلقائيًا. اختار رمز سري من 4 أرقام أو أكتر واحفظه — محدش في الصيدلية يقدر يشوفه.</p>
+    <div id="mcIdent">
     <div class="field"><label>الاسم</label><input id="mcName" placeholder="اسمك"></div>
     <div class="field"><label>رقم الموبايل</label><input id="mcPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+    </div>
     <div class="field"><label>الرمز السري</label><input id="mcPin" inputmode="numeric" type="password" placeholder="رمز من اختيارك"></div>
     <button class="cta wa" style="width:100%" onclick="careLogin()">دخول</button>
   </div>
@@ -631,8 +643,8 @@ const norm = s => (s||"").toString().toLowerCase().replace(/(\d)([a-zA-Zء-ي])/
 
 Promise.resolve(INLINE_STOCK).then(d=>{
   STOCK = d.items; STOCK.forEach(x=>SMAP[x[0]]=x);
-  const t = new Date(d.updated);
-  document.getElementById("snapTime").textContent = t.toLocaleString("ar-EG",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"});
+  const st=document.getElementById("snapTime");
+  if(st){ const t = new Date(d.updated); st.textContent = t.toLocaleString("ar-EG",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}); }
   renderFeatured(); renderShop();
 }).catch(()=>{ document.getElementById("prods").innerHTML='<p class="note" style="text-align:center;padding:30px 0">تعذر تحميل الأصناف. جرب تحديث الصفحة.</p>'; });
 
@@ -652,7 +664,7 @@ const FEATURED = ["55559","32706","2333","27370","32700","31555"];
 const COLORS = ["#0B6E4F","#123C2E","#14A06F","#0E7490","#4C1D95"];
 function dispName(x){ return x[2] || x[1]; }
 function subName(x){ return x[2] ? x[1] : ""; }
-function availBadge(x){ return x[4]===1 ? '<span class="stock">متوفر</span>' : '<span class="stock low">بالطلب · يوصل بكرة</span>'; }
+function availBadge(x){ return x[4]===1 ? '<span class="stock">متوفر</span>' : '<span class="stock low">اطلبه ويجيلك تاني يوم</span>'; }
 function priceTxt(x){ return x[3] ? x[3]+" ج" : "السعر عند التأكيد"; }
 
 function renderFeatured(){
@@ -708,7 +720,7 @@ function renderCart(){
   else box.innerHTML = entries.map(([id,q])=>{
     const x=SMAP[id]; if(!x) return "";
     return `<div class="cart-item">
-      <div class="nm"><b>${dispName(x)}</b><span>${priceTxt(x)} ${x[4]===1?"":'· بالطلب يوصل بكرة'}</span></div>
+      <div class="nm"><b>${dispName(x)}</b><span>${priceTxt(x)} ${x[4]===1?"":'· اطلبه ويجيلك تاني يوم'}</span></div>
       <div class="qty-ctrl"><button onclick="chQty('${id}',1);renderCart()">+</button><b>${q}</b><button onclick="chQty('${id}',-1);renderCart()">−</button></div>
     </div>`;
   }).join("");
@@ -727,7 +739,7 @@ function sendOrder(){
   const lines=["طلب جديد من تطبيق الصيدلية",""];
   Object.entries(cart).forEach(([id,q])=>{const x=SMAP[id];if(!x)return;
     const p=x[3]?` = ${parseFloat(x[3])*q} ج`:" (السعر عند التأكيد)";
-    const av=x[4]===1?"":" [بالطلب: يوصل بكرة]";
+    const av=x[4]===1?"":" [اطلبه ويجيلك تاني يوم]";
     lines.push(`• ${dispName(x)} × ${q}${p}${av}`);});
   lines.push("",`الإجمالي التقريبي: ${cartTotal()} ج`);
   lines.push(`الاستلام: ${dlv===1?"توصيل للبيت":"استلام من الصيدلية"}`);
@@ -796,14 +808,39 @@ function askPharmacist(){
 }
 function saveAccount(){
   const a={n:document.getElementById("aName").value.trim(),p:document.getElementById("aPhone").value.trim(),d:document.getElementById("aAddr").value.trim()};
+  if(!a.n||!a.p){toast("اكتب الاسم ورقم الموبايل الأول");return;}
   localStorage.setItem("wa_acc",JSON.stringify(a));
+  try{ window.NativeStore&&NativeStore.save('wa_acc',JSON.stringify(a)); }catch(e){}
   if(a.n)document.getElementById("oName").value=a.n;
   if(a.p)document.getElementById("oPhone").value=a.p;
   if(a.d)document.getElementById("oAddr").value=a.d;
-  toast("اتحفظت بياناتك"); loadAccount(); loadMyPrograms();
+  toast("اتحفظت بياناتك ✓ مش هنسألك تاني"); loadAccount(); loadMyPrograms();
+}
+function editAccount(){
+  document.getElementById('accSavedCard').style.display='none';
+  document.getElementById('accFormCard').style.display='block';
 }
 function loadAccount(){
-  const a=JSON.parse(localStorage.getItem("wa_acc")||"null");
+  let a=JSON.parse(localStorage.getItem("wa_acc")||"null");
+  if((!a||!a.p) && window.NativeStore){
+    try{ const b=JSON.parse(NativeStore.get('wa_acc')||'null'); if(b&&b.p){ a=b; localStorage.setItem("wa_acc",JSON.stringify(b)); } }catch(e){}
+  }
+  const complete=a&&a.n&&a.p;
+  const fc=document.getElementById('accFormCard'), sc=document.getElementById('accSavedCard');
+  if(fc&&sc){
+    fc.style.display=complete?'none':'block';
+    sc.style.display=complete?'block':'none';
+    if(complete) document.getElementById('accSummary').innerHTML='<div style="font-size:13.5px;font-weight:800">'+escH(a.n)+'</div><div class="note" style="margin-top:2px">'+escH(a.p)+(a.d?' · '+escH(a.d):'')+'</div>';
+  }
+  // الاسم والرقم بيتملّوا لوحدهم ومبيظهروش في النماذج بعد التسجيل
+  const rxI=document.getElementById('rxIdent'); if(rxI) rxI.style.display=complete?'none':'block';
+  const cI=document.getElementById('cIdent'); if(cI) cI.style.display=complete?'none':'block';
+  const mcI=document.getElementById('mcIdent'); if(mcI) mcI.style.display=complete?'none':'block';
+  if(complete){
+    [['rxName',a.n],['rxPhone',a.p],['cName',a.n],['cPhone',a.p],['mcName',a.n],['mcPhone',a.p]].forEach(function(pr){
+      const el=document.getElementById(pr[0]); if(el&&!el.value) el.value=pr[1];
+    });
+  }
   const care=JSON.parse(localStorage.getItem("wa_care")||"null");
   const nm=(a&&a.n)||(care&&care.name)||"", ph=(a&&a.p)||(care&&care.phone)||"", ad=(a&&a.d)||"";
   document.getElementById("aName").value=(a&&a.n)||"";document.getElementById("aPhone").value=(a&&a.p)||"";document.getElementById("aAddr").value=(a&&a.d)||"";
