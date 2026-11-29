@@ -367,6 +367,11 @@ nav button svg{width:22px;height:22px}
     <button class="cta" onclick="saveAccount()">احفظ بياناتي</button>
   </div>
   <div style="height:14px"></div>
+  <div class="card" id="myProgramsCard" style="display:none">
+    <b style="font-size:14px">برامجي في الصيدلية</b>
+    <div id="myPrograms" style="margin-top:8px"></div>
+  </div>
+  <div style="height:14px"></div>
   <div class="card">
     <b style="font-size:14px">طلباتي</b>
     <div id="myOrders" style="margin-top:8px"></div>
@@ -743,7 +748,7 @@ function saveAccount(){
   if(a.n)document.getElementById("oName").value=a.n;
   if(a.p)document.getElementById("oPhone").value=a.p;
   if(a.d)document.getElementById("oAddr").value=a.d;
-  toast("اتحفظت بياناتك");
+  toast("اتحفظت بياناتك"); loadMyPrograms();
 }
 function loadAccount(){
   const a=JSON.parse(localStorage.getItem("wa_acc")||"null");
@@ -762,6 +767,25 @@ function renderOffers(){
   box.innerHTML = saved.map((o,i)=>`<div class="banner" style="${i?'':'margin-top:0;'}background:${grads[i%3]}"><b>${o.t}</b><p>${o.b}</p><button onclick="go('shop')">اطلب دلوقتي</button></div>`).join("");
 }
 loadAccount(); renderOffers();
+function loadMyPrograms(){
+  try{
+    const a=JSON.parse(localStorage.getItem('wa_acc')||'null');
+    if(!a||!a.p) return;
+    fetch(CARE_API,{method:'POST',body:JSON.stringify({action:'myPrograms',phone:a.p})}).then(r=>r.text()).then(t=>{
+      let d; try{d=JSON.parse(t);}catch(e){return;}
+      if(!d.ok||!d.programs||!d.programs.length) return;
+      document.getElementById('myProgramsCard').style.display='block';
+      document.getElementById('myPrograms').innerHTML=d.programs.map(function(pr){
+        const rows=Object.keys(pr.data||{}).map(function(k){
+          return '<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;border-bottom:1px dashed var(--line)"><span style="color:var(--muted)">'+escH(k)+'</span><b>'+escH(String(pr.data[k]))+'</b></div>';
+        }).join('');
+        return '<div style="border:1.5px solid '+escH(pr.color||'#0B6E4F')+';border-radius:14px;padding:12px;margin-bottom:8px;background:'+escH(pr.color||'#0B6E4F')+'0d">'
+          +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:20px">'+escH(pr.icon||'💊')+'</span><b style="font-size:14px;color:'+escH(pr.color||'#0B6E4F')+'">'+escH(pr.name)+'</b></div>'
+          +(rows||'<p class="note">انت مشترك في البرنامج ده</p>')+'</div>';
+      }).join('');
+    }).catch(function(){});
+  }catch(e){}
+}
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){null&&navigator.serviceWorker.register("sw.js").catch(()=>{});}
 const qs=new URLSearchParams(location.search);
 if(qs.get("demo")){cart={"55559":1,"32706":1,"2333":2};localStorage.setItem("wa_cart",JSON.stringify(cart));}
@@ -771,6 +795,7 @@ if(scr && document.getElementById("s-"+scr)) go(scr);
 
 /* ===== كارت العلاج الشهري ===== */
 const CARE_API='https://script.google.com/macros/s/AKfycbwRsdOF6ns1uDEiU8k3_Br1gG3iXz-aXukCBS5XT3XrbgnQDgBGNmCQOtmLlPOHbasp/exec';
+try{loadMyPrograms();}catch(e){}
 let CARE=null; try{CARE=JSON.parse(localStorage.getItem('wa_care')||'null');}catch(e){}
 let CARE_PAT=null, CARE_PLANS=[];
 let OFFERS=[];
