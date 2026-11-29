@@ -1016,6 +1016,22 @@ function renderCare(pat,plans){
   });
   h+='<p class="note" style="text-align:center;margin-top:12px"><a href="#" onclick="careLogout();return false" style="color:#6B7280">تسجيل خروج</a></p>';
   planBox.innerHTML=h;
+  syncDoseReminders(plans);
+}
+// تذكير الجرعات: منبهات نيتيف على الموبايل في كل ميعاد علاج (بتتجدد يوميًا وبتنجو من إعادة التشغيل)
+function syncDoseReminders(plans){
+  if(!window.NativeReminders) return;
+  try{
+    const specs=[];
+    (plans||[]).forEach(function(p){
+      if(!p || !(Number(p.remaining)>0)) return;
+      (p.times||[]).forEach(function(t){
+        if(!t) return;
+        specs.push({id:'pl-'+p.id+'-'+t, title:'حان موعد علاجك 💊', body:String(p.item||'')+' — الجرعة: '+(p.dosePerTime||1)+' في المرة', time:t});
+      });
+    });
+    NativeReminders.sync(JSON.stringify(specs));
+  }catch(e){}
 }
 const _goOrig = go;
 document.querySelectorAll('input,textarea,select').forEach(function(inp){

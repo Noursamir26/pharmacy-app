@@ -20,6 +20,15 @@ public class MainActivity extends Activity {
         s.setAllowFileAccessFromFileURLs(true);
         wv.addJavascriptInterface(new NativeHttp(), "NativeHttp");
         wv.addJavascriptInterface(new NativeStore(), "NativeStore");
+        wv.addJavascriptInterface(new NativeReminders(), "NativeReminders");
+        ReminderUtil.ensureChannel(this);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            try {
+                if (checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 71);
+                }
+            } catch (Throwable ignored) {}
+        }
         wv.setWebViewClient(new WebViewClient() {
             @Override
             public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
@@ -95,6 +104,31 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (wv != null && wv.canGoBack()) wv.goBack();
         else super.onBackPressed();
+    }
+
+    public class NativeReminders {
+        @android.webkit.JavascriptInterface
+        public void sync(String json) {
+            try {
+                org.json.JSONArray arr = new org.json.JSONArray(json);
+                org.json.JSONObject specs = new org.json.JSONObject();
+                for (int i = 0; i < arr.length(); i++) {
+                    org.json.JSONObject o = arr.getJSONObject(i);
+                    specs.put(o.getString("id"), o);
+                }
+                ReminderUtil.saveSpecs(MainActivity.this, specs);
+                ReminderUtil.scheduleAll(MainActivity.this);
+            } catch (Throwable ignored) {}
+        }
+        @android.webkit.JavascriptInterface
+        public void cancelAll() {
+            try {
+                org.json.JSONObject old = ReminderUtil.readSpecs(MainActivity.this);
+                java.util.Iterator<String> it = old.keys();
+                while (it.hasNext()) ReminderUtil.cancelOne(MainActivity.this, it.next());
+                ReminderUtil.prefs(MainActivity.this).edit().remove(ReminderUtil.KEY).apply();
+            } catch (Throwable ignored) {}
+        }
     }
 
     public class NativeStore {
