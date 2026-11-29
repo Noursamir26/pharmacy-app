@@ -5,7 +5,10 @@
 (function(){
   if(!window.NativeHttp) return;
   var __id=0, cbs={};
-  window.NativeHttp_cb=function(id,st,tx){ var c=cbs[id]; delete cbs[id]; if(c) c(st,tx); };
+  window.NativeHttp_cb=function(id,payload){ var c=cbs[id]; delete cbs[id]; if(!c) return;
+    payload=String(payload==null?'':payload); var i=payload.indexOf('\n');
+    var st=parseInt(i<0?payload:payload.substring(0,i),10); var tx=i<0?'':payload.substring(i+1);
+    c(isNaN(st)?-1:st, tx); };
   window.fetch=function(url,opt){
     opt=opt||{};
     return new Promise(function(res,rej){
